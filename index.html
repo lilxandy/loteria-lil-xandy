@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Lotería Lil Xandy</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:radial-gradient(120% 90% at 50% 0%,#7b1e5e 0%,#4a1042 45%,#24082a 100%);color:#fff;min-height:100vh;overflow-x:hidden}
+.wrap{max-width:560px;margin:0 auto;padding:14px 14px 30px}
+h1{font-size:34px;margin:8px 0 0;text-align:center;letter-spacing:.5px;text-shadow:0 3px 0 rgba(0,0,0,.35)}
+h1 .gold{color:#ffd23f}
+.sub{text-align:center;opacity:.9;margin:2px 0 14px;font-size:14px}
+.card{background:rgba(255,255,255,.08);border:2px solid rgba(255,210,63,.45);border-radius:20px;padding:14px;margin:12px 0;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.btn{display:block;width:100%;border:0;border-radius:16px;padding:16px;font-size:19px;font-weight:800;color:#3a0a2e;background:linear-gradient(180deg,#ffe066,#ffb703);box-shadow:0 5px 0 #b97e04,0 10px 18px rgba(0,0,0,.35);margin:10px 0;cursor:pointer;transition:transform .08s}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #b97e04}
+.btn.pink{background:linear-gradient(180deg,#ff8fab,#ef476f);color:#fff;box-shadow:0 5px 0 #b51f4b,0 10px 18px rgba(0,0,0,.35)}
+.btn.teal{background:linear-gradient(180deg,#7bf1d3,#06d6a0);color:#04382a;box-shadow:0 5px 0 #04805f,0 10px 18px rgba(0,0,0,.35)}
+.btn.ghost{background:rgba(255,255,255,.12);color:#fff;box-shadow:none;border:2px solid rgba(255,255,255,.35)}
+.btn:disabled{opacity:.45}
+.profile{display:flex;align-items:center;gap:14px}
+.avatar{width:74px;height:74px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-size:44px;border:4px solid #ffd23f;overflow:hidden;flex:0 0 auto}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.avatar.sm{width:44px;height:44px;font-size:26px;border-width:3px}
+.pname{font-size:23px;font-weight:900}
+.coins{font-size:17px;color:#ffd23f;font-weight:800}
+select{width:100%;padding:13px;border-radius:14px;border:2px solid rgba(255,210,63,.6);font-size:16px;background:#fff;color:#222;font-weight:700}
+input[type=text]{width:100%;padding:14px;border-radius:14px;border:2px solid rgba(255,210,63,.6);font-size:19px;background:#fff;color:#222;text-align:center;font-weight:700}
+.avgrid{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0}
+.avgrid button{font-size:32px;width:58px;height:58px;border-radius:50%;border:3px solid transparent;background:rgba(255,255,255,.14);cursor:pointer}
+.avgrid button.sel{border-color:#ffd23f;background:rgba(255,210,63,.3);transform:scale(1.12)}
+.chips{display:flex;gap:10px;justify-content:center;margin:8px 0}
+.chip{flex:1;padding:13px 0;border-radius:999px;border:3px solid rgba(255,255,255,.35);background:rgba(255,255,255,.1);color:#fff;font-size:19px;font-weight:900;cursor:pointer}
+.chip.sel{background:#ffd23f;color:#3a0a2e;border-color:#fff;transform:scale(1.06)}
+.lbl{font-weight:900;font-size:16px;margin:14px 0 4px;color:#ffe9a8}
+.tablist{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:8px}
+.minitab{background:#fff8e7;border-radius:12px;padding:5px;border:4px solid transparent;cursor:pointer}
+.minitab.sel{border-color:#ffd23f;box-shadow:0 0 0 3px #ef476f;transform:scale(1.03)}
+.minitab .g{display:grid;grid-template-columns:repeat(4,1fr);gap:2px}
+.minitab .c{font-size:15px;text-align:center;background:#fff;border-radius:4px;padding:2px 0}
+.minitab .n{text-align:center;color:#7b1e5e;font-weight:900;font-size:12px;margin-top:3px}
+.screen{display:none}.screen.on{display:block;animation:fade .3s}
+@keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1}}
+.codebig{font-size:52px;font-weight:1000;letter-spacing:8px;text-align:center;color:#ffd23f;text-shadow:0 4px 0 rgba(0,0,0,.4)}
+.player{display:flex;align-items:center;gap:10px;padding:7px 4px;border-bottom:1px solid rgba(255,255,255,.15);font-weight:700}
+.hosttag{background:#ef476f;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:900}
+.gritona{display:flex;gap:12px;align-items:stretch}
+.chizuru{width:86px;flex:0 0 auto;text-align:center}
+.chizuru .face{font-size:58px;animation:bob 1.6s ease-in-out infinite;display:block}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-7px) rotate(3deg)}}
+.chizuru .who{font-size:12px;font-weight:900;color:#ffd23f}
+.bigcard{flex:1;background:linear-gradient(180deg,#fffdf4,#ffeec2);color:#3a0a2e;border-radius:18px;border:5px solid #ffd23f;text-align:center;padding:8px 6px;box-shadow:0 10px 22px rgba(0,0,0,.4)}
+.bigcard.flip{animation:flip .45s}
+@keyframes flip{0%{transform:rotateY(90deg) scale(.85)}100%{transform:rotateY(0) scale(1)}}
+.bigcard .emo{font-size:74px;line-height:1.05;display:block}
+.bigcard .cname{font-size:27px;font-weight:1000;text-transform:capitalize}
+.bigcard .verse{font-size:15px;font-style:italic;color:#7b1e5e;min-height:38px}
+.meta{display:flex;justify-content:space-between;font-weight:900;margin:10px 2px;color:#ffe9a8}
+.opps{display:flex;gap:8px;margin:8px 0}
+.opp{flex:1;background:rgba(255,255,255,.1);border-radius:14px;padding:7px;text-align:center;font-size:13px;font-weight:800}
+.opp .bar{height:9px;background:rgba(0,0,0,.4);border-radius:99px;margin-top:5px;overflow:hidden}
+.opp .fill{height:100%;background:linear-gradient(90deg,#06d6a0,#ffd23f);width:0%;transition:width .5s}
+.tablilla{background:#fff8e7;border:6px solid #ef476f;border-radius:18px;padding:8px;box-shadow:0 12px 26px rgba(0,0,0,.45)}
+.tablilla .g{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.cell{position:relative;background:#fff;border:2px solid #e8d9b0;border-radius:12px;text-align:center;padding:7px 2px 5px;cursor:pointer;transition:transform .12s}
+.cell .e{font-size:38px;display:block;line-height:1.1}
+.cell .t{font-size:11px;font-weight:800;color:#5b2149;text-transform:capitalize;line-height:1.1;display:block;min-height:24px}
+.cell.called{border-color:#06d6a0;background:#eafff6}
+.cell.shake{animation:shake .35s}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.corcho{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.corcho span{width:62%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe9a8,#f4a259 55%,#bc6c25);border:3px dashed #8a4b12;display:flex;align-items:center;justify-content:center;font-size:20px;box-shadow:0 4px 8px rgba(0,0,0,.35);animation:drop .38s cubic-bezier(.2,1.6,.4,1)}
+@keyframes drop{0%{transform:translateY(-46px) scale(1.5) rotate(-24deg);opacity:0}60%{opacity:1}100%{transform:translateY(0) scale(1) rotate(-8deg)}}
+.hist{display:flex;gap:4px;flex-wrap:wrap;margin-top:10px;min-height:30px}
+.hist span{background:rgba(255,255,255,.16);border-radius:8px;padding:2px 5px;font-size:17px}
+#loteriaBtn{font-size:27px;padding:19px;letter-spacing:1px}
+#loteriaBtn.ready{animation:pulse .7s infinite alternate}
+@keyframes pulse{from{transform:scale(1)}to{transform:scale(1.05)}}
+.modal{position:fixed;inset:0;background:rgba(20,2,24,.82);display:none;align-items:center;justify-content:center;z-index:50;padding:18px}
+.modal.on{display:flex}
+.modal .box{background:linear-gradient(180deg,#5c1450,#340a34);border:3px solid #ffd23f;border-radius:24px;padding:24px;text-align:center;max-width:440px;width:100%;animation:pop .4s cubic-bezier(.2,1.5,.4,1)}
+@keyframes pop{from{transform:scale(.7);opacity:0}}
+.modal h2{font-size:36px;margin:6px 0;color:#ffd23f}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:60}
+.foot{text-align:center;opacity:.75;font-size:13px;margin-top:18px}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(80px);background:#fff;color:#3a0a2e;font-weight:900;padding:13px 20px;border-radius:999px;z-index:70;transition:transform .3s;box-shadow:0 10px 24px rgba(0,0,0,.4);max-width:92vw;text-align:center}
+.toast.on{transform:translateX(-50%)}
+.small{font-size:14px;opacity:.92;line-height:1.45}
+
+/* ===== splash animado de apertura ===== */
+#splash{position:fixed;inset:0;z-index:100;background:radial-gradient(120% 90% at 50% 0%,#a4136e 0%,#5c1450 48%,#24082a 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;transition:opacity .55s,transform .55s;cursor:pointer}
+#splash.out{opacity:0;transform:scale(1.12);pointer-events:none}
+.papel{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-around;pointer-events:none}
+.papel i{width:34px;height:44px;display:block;border-radius:0 0 8px 8px;animation:sway 2.2s ease-in-out infinite alternate;transform-origin:top center;opacity:.95}
+@keyframes sway{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
+.fan{position:relative;width:300px;height:170px;margin-top:26px}
+.fancard{position:absolute;left:50%;bottom:0;width:92px;height:132px;margin-left:-46px;background:linear-gradient(180deg,#fffdf4,#ffeec2);border:4px solid #ffd23f;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 12px 24px rgba(0,0,0,.45);transform-origin:50% 92%;animation:fanIn .8s cubic-bezier(.2,1.5,.4,1) both}
+.fancard .fe{font-size:52px;line-height:1.1}
+.fancard .fn{font-size:13px;font-weight:900;color:#7b1e5e;text-transform:capitalize}
+@keyframes fanIn{from{transform:rotate(0) translateY(70px);opacity:0}to{transform:rotate(var(--r)) translateY(0);opacity:1}}
+.splash-chizuru{display:flex;align-items:center;gap:10px;margin-top:6px;animation:pop .6s .55s cubic-bezier(.2,1.6,.4,1) both}
+.splash-chizuru .face{font-size:64px;animation:bob 1.4s ease-in-out infinite}
+.bubble{background:#fff;color:#5c1450;font-weight:900;border-radius:18px;padding:10px 16px;font-size:17px;box-shadow:0 8px 18px rgba(0,0,0,.35);position:relative}
+.bubble:before{content:"";position:absolute;left:-9px;top:50%;margin-top:-8px;border:8px solid transparent;border-right-color:#fff;border-left:0}
+.splash-title{font-size:44px;font-weight:1000;text-align:center;margin:14px 10px 0;text-shadow:0 4px 0 rgba(0,0,0,.4);animation:pop .6s .35s cubic-bezier(.2,1.6,.4,1) both}
+.splash-title .gold{color:#ffd23f}
+.splash-sub{text-align:center;opacity:.92;font-size:15px;margin-top:4px;animation:fade .6s .8s both}
+.splash-tap{margin-top:26px;font-weight:900;color:#ffe9a8;animation:pulse .7s 1.2s infinite alternate;font-size:16px}
+.splash-credit{position:absolute;right:16px;bottom:14px;font-size:14px;font-weight:800;opacity:.9;text-shadow:0 2px 4px rgba(0,0,0,.5)}
+.fallcorcho{position:absolute;top:-50px;width:44px;height:44px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe9a8,#f4a259 55%,#bc6c25);border:3px dashed #8a4b12;display:flex;align-items:center;justify-content:center;font-size:18px;box-shadow:0 5px 10px rgba(0,0,0,.35);animation:fall linear both;pointer-events:none}
+@keyframes fall{0%{transform:translateY(0) rotate(0);opacity:0}12%{opacity:1}88%{opacity:1}100%{transform:translateY(112vh) rotate(340deg);opacity:0}}
+</style></head><body>
+<canvas id="confetti"></canvas>
+<div id="splash" title="Toca para entrar">
+<div class="papel"><i style="background:#ef476f;animation-delay:0.00s"></i><i style="background:#ffd23f;animation-delay:0.13s"></i><i style="background:#06d6a0;animation-delay:0.26s"></i><i style="background:#118ab2;animation-delay:0.39s"></i><i style="background:#ff8fab;animation-delay:0.52s"></i><i style="background:#f4a259;animation-delay:0.65s"></i><i style="background:#7bf1d3;animation-delay:0.78s"></i><i style="background:#ffe066;animation-delay:0.91s"></i><i style="background:#ef476f;animation-delay:1.04s"></i><i style="background:#06d6a0;animation-delay:1.17s"></i></div>
+<span class="fallcorcho" style="left:6%;animation-duration:2.6s;animation-delay:0.2s">⭐</span><span class="fallcorcho" style="left:18%;animation-duration:3.1s;animation-delay:0.7s">⭐</span><span class="fallcorcho" style="left:82%;animation-duration:2.8s;animation-delay:0.4s">⭐</span><span class="fallcorcho" style="left:92%;animation-duration:3.3s;animation-delay:0.9s">⭐</span><span class="fallcorcho" style="left:70%;animation-duration:2.5s;animation-delay:1.1s">⭐</span><span class="fallcorcho" style="left:30%;animation-duration:3.0s;animation-delay:1.3s">⭐</span>
+<div class="fan"><div class="fancard" style="--r:-32deg;animation-delay:0.00s;z-index:3"><span class="fe">🐓</span><span class="fn">el gallo</span></div><div class="fancard" style="--r:-16deg;animation-delay:0.08s;z-index:4"><span class="fe">🍉</span><span class="fn">la sandía</span></div><div class="fancard" style="--r:0deg;animation-delay:0.16s;z-index:5"><span class="fe">🧜‍♀️</span><span class="fn">la sirena</span></div><div class="fancard" style="--r:16deg;animation-delay:0.24s;z-index:4"><span class="fe">❤️</span><span class="fn">el corazón</span></div><div class="fancard" style="--r:32deg;animation-delay:0.32s;z-index:3"><span class="fe">🌙</span><span class="fn">la luna</span></div></div>
+<div class="splash-chizuru"><span class="face">👧🏻🎀</span><span class="bubble">¡Corre y se va corriendo!</span></div>
+<div class="splash-title">🎴 Lotería <span class="gold">Lil Xandy</span></div>
+<div class="splash-sub">con Chizuru de gritona ♥</div>
+<div class="splash-tap">👆 Toca para entrar</div>
+<div class="splash-credit">Created Xandy</div>
+</div>
+
+<div class="wrap">
+<h1>🎴 Lotería <span class="gold">Lil Xandy</span></h1>
+<div class="sub">¡Corre y se va corriendo! · con Chizuru de gritona 👧🏻🎀</div>
+
+<!-- HOME -->
+<section id="scr-home" class="screen on">
+  <div class="card profile" id="profileCard"></div>
+  <button class="btn pink" id="btnCpu">🤖 Jugar contra la computadora</button>
+  <button class="btn teal" id="btnCreate">🌐 Crear sala online con amigos</button>
+  <button class="btn" id="btnJoin">🔑 Unirme con un código</button>
+  <button class="btn ghost" id="btnHow">❓ Cómo se juega</button>
+  <div class="card small">🪙 Las apuestas son de mentiritas: <b>$1, $2, $5 o $10</b> por partida y el ganador se lleva todo el pozo. Si te quedas sin monedas, te regalamos 50 para seguir jugando. ♥</div>
+</section>
+
+<!-- PROFILE -->
+<section id="scr-profile" class="screen">
+  <div class="card">
+    <div class="lbl">Tu nombre de jugador</div>
+    <input type="text" id="inpName" maxlength="16" placeholder="Tu nombre">
+    <div class="lbl">Tu imagen</div>
+    <div class="avgrid" id="avGrid"></div>
+    <button class="btn ghost" id="btnPhoto">📷 Subir mi foto</button>
+    <div class="lbl">🎙️ Voz de Chizuru gritona</div>
+    <select id="selVoice"><option value="">La más natural de tu teléfono ✨</option></select>
+    <div class="chips" id="toneChips"></div>
+    <button class="btn ghost" id="btnTestVoice">🔊 Escuchar cómo suena</button>
+    <input type="file" id="filePhoto" accept="image/*" style="display:none">
+    <button class="btn" id="btnSaveProfile">💾 Guardar mi usuario</button>
+    <button class="btn ghost" data-home>⬅️ Volver</button>
+  </div>
+</section>
+
+<!-- SETUP -->
+<section id="scr-setup" class="screen">
+  <div class="card">
+    <div class="lbl" id="setupTitle">Elige tu tablilla a tu gusto 🎴</div>
+    <div class="tablist" id="tabList"></div>
+    <button class="btn ghost" id="btnShuffleTabs">🔀 Ver otras tablillas</button>
+    <div class="lbl">Apuesta de mentiritas</div>
+    <div class="chips" id="betChips"></div>
+    <div class="lbl">Ritmo de Chizuru gritona</div>
+    <div class="chips" id="paceChips"></div>
+    <button class="btn pink" id="btnStartSetup">▶️ ¡A jugar!</button>
+    <button class="btn ghost" data-home>⬅️ Volver</button>
+  </div>
+</section>
+
+<!-- JOIN -->
+<section id="scr-join" class="screen">
+  <div class="card">
+    <div class="lbl">Código de la sala que te pasó tu amigo</div>
+    <input type="text" id="inpCode" maxlength="6" placeholder="ABC123" style="text-transform:uppercase;letter-spacing:6px;font-size:30px">
+    <button class="btn teal" id="btnJoinGo">🔑 Entrar a la sala</button>
+    <button class="btn ghost" data-home>⬅️ Volver</button>
+  </div>
+</section>
+
+<!-- LOBBY -->
+<section id="scr-lobby" class="screen">
+  <div class="card">
+    <div style="text-align:center;font-weight:900">Pásales este código a tus amigos:</div>
+    <div class="codebig" id="lobbyCode">------</div>
+    <div class="small" style="text-align:center" id="lobbyInfo"></div>
+    <div class="lbl">Jugadores en la sala</div>
+    <div id="lobbyPlayers"></div>
+    <button class="btn pink" id="btnHostStart" style="display:none">▶️ ¡Que corra la lotería!</button>
+    <div class="small" id="lobbyWait" style="text-align:center;margin-top:10px"></div>
+    <button class="btn ghost" id="btnLeaveLobby">⬅️ Salir de la sala</button>
+  </div>
+</section>
+
+<!-- GAME -->
+<section id="scr-game" class="screen">
+  <div class="gritona">
+    <div class="chizuru"><span class="face">👧🏻</span><span class="who">CHIZURU<br>GRITONA 🎀</span></div>
+    <div class="bigcard" id="bigCard">
+      <span class="emo" id="bigEmo">🎴</span>
+      <div class="cname" id="bigName">¿Listos?</div>
+      <div class="verse" id="bigVerse">¡Corre y se va corriendo!</div>
+    </div>
+  </div>
+  <div class="meta"><span id="metaCards">Carta 0/54</span><span id="metaPozo">Pozo $0</span><span id="metaMine">Marcadas 0/16</span></div>
+  <div class="opps" id="opps"></div>
+  <div class="tablilla"><div class="g" id="myGrid"></div></div>
+  <div class="hist" id="hist"></div>
+  <button class="btn pink" id="loteriaBtn">🎉 ¡LOTERÍA!</button>
+  <button class="btn ghost" id="btnQuitGame">🚪 Salir de la partida</button>
+</section>
+
+<div class="foot">Created Xandy ♥ · monedas de mentiritas, sin dinero real</div>
+</div>
+
+<div class="modal" id="modal"><div class="box">
+  <div style="font-size:64px" id="modalEmo">🎉</div>
+  <h2 id="modalTitle">¡LOTERÍA!</h2>
+  <div class="small" id="modalText"></div>
+  <button class="btn" id="modalOk">🏠 Volver al inicio</button>
+</div></div>
+<div class="toast" id="toast"></div>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const CARTAS=[
+["el gallo","🐓","El que le cantó a San Pedro, no le volverá a cantar."],
+["el diablito","😈","Pórtate bien cuatito, si no te lleva el coloradito."],
+["la dama","💃","Puliendo el paso, por toda la calle real."],
+["el catrín","🎩","Don Ferruco en la alameda, su bastón quería tirar."],
+["el paraguas","☂️","Para el sol y para el agua."],
+["la sirena","🧜‍♀️","Con los cantos de sirena, no te vayas a marear."],
+["la escalera","🪜","Súbeme paso a pasito, no quieras de un brinquito."],
+["la botella","🍾","La herramienta del borracho."],
+["el barril","🛢️","Tanto bebió el albañil, que quedó como barril."],
+["el árbol","🌳","El que a buen árbol se arrima, buena sombra le cobija."],
+["el melón","🍈","Me lo das o me lo quitas."],
+["el valiente","💪","Por qué le corres cobarde, trayendo tan buen puñal."],
+["el gorrito","🧢","Ponle su gorrito al nene, no se nos vaya a resfriar."],
+["la muerte","💀","La muerte tilica y flaca."],
+["la pera","🍐","El que espera, desespera."],
+["la bandera","🚩","Verde, blanco y colorado, la bandera del soldado."],
+["el bandolón","🎸","Tocando su bandolón, está el mariachi Simón."],
+["el violoncello","🎻","Creciendo se fue hasta el cielo, y como no fue violín, tuvo que ser violoncello."],
+["la garza","🦢","La garza, parejita de la garza."],
+["el pájaro","🐦","Tú me traes a puros brincos, como pájaro en la rama."],
+["la mano","✋","La mano de un criminal."],
+["la bota","👢","Una bota igual que la otra."],
+["la luna","🌙","El farol de los enamorados."],
+["el cotorro","🦜","Cotorro cotorro, saca la patita y empiézame a platicar."],
+["el borracho","🍺","¡Ah, qué borracho tan necio, ya no lo puedo aguantar!"],
+["el negrito","👦🏿","El que se comió el azúcar."],
+["el corazón","❤️","No me extrañes corazón, que regreso en el camión."],
+["la sandía","🍉","La fruta más fría."],
+["el tambor","🥁","No te arrugues cuero viejo, que te quiero pa' tambor."],
+["el camarón","🦐","Camarón que se duerme, se lo lleva la corriente."],
+["las jaras","🏹","Las jaras del indio Adán, donde pegan, dan."],
+["el músico","🎺","El músico trompa de hule, ya no me quiere tocar."],
+["la araña","🕷️","Atarántamela a palos, no me la dejes llegar."],
+["el soldado","💂","Uno, dos y tres, el soldado p'al cuartel."],
+["la estrella","⭐","La guía de los marineros."],
+["el cazo","🍲","El caso que te hago es poco."],
+["el mundo","🌎","Este mundo es una bola, y nosotros un bolón."],
+["el apache","🪶","¡Ah, Chihuahua! cuánto apache con pantalón y huarache."],
+["el nopal","🌵","Al nopal lo van a ver, nomás cuando tiene tunas."],
+["el alacrán","🦂","El que con la cola pica, le dan una paliza."],
+["la rosa","🌹","Rosita, Rosaura, ven que te quiero ahora."],
+["la calavera","☠️","Al pasar por el panteón, me encontré una calavera."],
+["la campana","🔔","Tú con la campana y yo con tu hermana."],
+["el cantarito","🏺","Tanto va el cántaro al agua, que se quiebra y te moja las enaguas."],
+["el venado","🦌","Saltando va buscando, pero no ve nada."],
+["el sol","☀️","La cobija de los pobres."],
+["la corona","👑","El sombrero de los reyes."],
+["la chalupa","🚣","Rema y rema Va Lupita, sentada en su chalupita."],
+["el pino","🌲","Fresco y oloroso, en todo tiempo hermoso."],
+["el pescado","🐟","El que por la boca muere, aunque mudo fuere."],
+["la palma","🌴","Palmero, sube a la palma y bájame un coco real."],
+["la maceta","🪴","El que nace pa' maceta, no pasa del corredor."],
+["el arpa","🪕","Arpa vieja de mi suegra, ya no sirves pa' tocar."],
+["la rana","🐸","Al ver a la verde rana, qué brinco pegó tu hermana."]];
+const AVATARES=["😎","👧🏻","🦊","🐼","🐸","🦁","🐷","🤠","👑","🚀","🐶","🦄"];
+const CPU_NAMES=[["La Abuela Licha","👵🏽"],["El Compadre Beto","🤠"],["La Tía Cuca","👩🏽"],["Don Chuy","👴🏽"],["La Vecina Rosa","💁🏽‍♀️"]];
+let perfil=JSON.parse(localStorage.getItem("loteriaPerfil")||"null")||{nombre:"Jugador",avatar:"😎",foto:"",monedas:100,ganadas:0,jugadas:0};
+let miId=localStorage.getItem("loteriaId"); if(!miId){miId="u"+Math.random().toString(36).slice(2,10);localStorage.setItem("loteriaId",miId);}
+function guardar(){localStorage.setItem("loteriaPerfil",JSON.stringify(perfil));pintarPerfil();}
+function avatarHTML(p,sm){return `<div class="avatar ${sm?'sm':''}">${p.foto?`<img src="${p.foto}">`:(p.avatar||"😎")}</div>`;}
+function pintarPerfil(){$("profileCard").innerHTML=avatarHTML(perfil)+`<div style="flex:1"><div class="pname">${esc(perfil.nombre)}</div><div class="coins">🪙 ${perfil.monedas} monedas de mentiritas</div><div class="small">🏆 ${perfil.ganadas} ganadas · 🎴 ${perfil.jugadas} partidas · toca para editar tu usuario ✏️</div></div>`;}
+function esc(s){return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+let toastT;function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("on"),2600);}
+function show(id){document.querySelectorAll(".screen").forEach(s=>s.classList.remove("on"));$(id).classList.add("on");window.scrollTo(0,0);}
+/* splash de apertura: se va solo o al tocar */
+(function(){const sp=$("splash");if(!sp)return;let gone=false;
+function bye(){if(gone)return;gone=true;sp.classList.add("out");setTimeout(()=>sp.remove(),600);}
+sp.addEventListener("click",()=>{try{sPop();}catch(e){}bye();});
+setTimeout(bye,3200);})();
+/* audio sintetizado */
+let AC=null;function ac(){if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();return AC;}
+function tono(f,t0,dur,tipo,vol){try{const a=ac(),o=a.createOscillator(),g=a.createGain();o.type=tipo||"sine";o.frequency.value=f;g.gain.setValueAtTime(vol||.18,a.currentTime+t0);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+t0+dur);o.connect(g);g.connect(a.destination);o.start(a.currentTime+t0);o.stop(a.currentTime+t0+dur+.02);}catch(e){}}
+function sPop(){tono(520,0,.12,"triangle",.25);tono(880,.05,.14,"triangle",.2);}
+function sCarta(){tono(660,0,.1,"square",.07);tono(990,.08,.12,"square",.07);}
+function sMonedas(){[1320,1760,2217,2637].forEach((f,i)=>tono(f,i*.09,.22,"triangle",.2));}
+function sFanfarria(){[523,659,784,1047,784,1047,1319].forEach((f,i)=>tono(f,i*.14,.34,"triangle",.24));sMonedas();}
+function sError(){tono(196,0,.25,"sawtooth",.12);}
+/* Voz suave y natural: mejor voz en español del teléfono, tono sin
+   agudizar de más y pausa entre el verso y el nombre de la carta. */
+let vozElegida=localStorage.getItem("loteriaVoz")||"", tonoVoz=localStorage.getItem("loteriaTono")||"natural";
+const TONOS={suave:[1.0,.90],natural:[1.08,.94],alegre:[1.16,.97]};
+function aplicarVozGuardada(){try{if(!window.AndroidBridge)return;
+ if(AndroidBridge.setTone)AndroidBridge.setTone(tonoVoz);
+ if(vozElegida&&AndroidBridge.setVoice)AndroidBridge.setVoice(vozElegida);}catch(e){}}
+function hablar(txt){try{if(window.AndroidBridge&&AndroidBridge.speak){AndroidBridge.speak(txt);return;}}catch(e){}
+ try{const u=new SpeechSynthesisUtterance(txt);u.lang="es-MX";const t=TONOS[tonoVoz]||TONOS.natural;u.pitch=t[0];u.rate=t[1];
+  const vs=speechSynthesis.getVoices().filter(v=>v.lang&&v.lang.toLowerCase().startsWith("es"));
+  vs.sort((a,b)=>((b.lang==="es-MX")-(a.lang==="es-MX"))||((/google/i.test(b.name))-(/google/i.test(a.name))));
+  const pick=vs.find(v=>v.name===vozElegida)||vs[0];if(pick)u.voice=pick;
+  speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){}}
+function hablarCarta(verso,nombre){try{if(window.AndroidBridge&&AndroidBridge.speakCard){AndroidBridge.speakCard(verso,nombre);return;}}catch(e){}
+ hablar(verso+". ¡"+nombre.charAt(0).toUpperCase()+nombre.slice(1)+"!");}
+function pintarVoz(){
+ const sel=$("selVoice");let voces=[];
+ try{if(window.AndroidBridge&&AndroidBridge.listVoices)voces=JSON.parse(AndroidBridge.listVoices()||"[]");}catch(e){}
+ if(!voces.length){try{voces=speechSynthesis.getVoices().filter(v=>v.lang&&v.lang.toLowerCase().startsWith("es")).map(v=>({name:v.name,label:v.name+" ("+v.lang+")"}));}catch(e){}}
+ sel.innerHTML='<option value="">La más natural de tu teléfono ✨</option>'+voces.map(v=>`<option value="${esc(v.name)}" ${v.name===vozElegida?'selected':''}>${esc(v.label)}</option>`).join("");
+ $("toneChips").innerHTML=[["suave","🌙 Suave"],["natural","🎀 Natural"],["alegre","🎉 Alegre"]].map(([v,n])=>`<button class="chip ${v===tonoVoz?'sel':''}" data-t="${v}">${n}</button>`).join("");
+ document.querySelectorAll("#toneChips .chip").forEach(b=>b.onclick=()=>{tonoVoz=b.dataset.t;localStorage.setItem("loteriaTono",tonoVoz);aplicarVozGuardada();pintarVoz();hablarCarta("La sandía, la fruta más fría","la sandía");});
+}
+$("selVoice").onchange=e=>{vozElegida=e.target.value;localStorage.setItem("loteriaVoz",vozElegida);aplicarVozGuardada();hablarCarta("La sandía, la fruta más fría","la sandía");};
+$("btnTestVoice").onclick=()=>hablarCarta("Corre y se va corriendo, con la sandía, la fruta más fría","la sandía");
+/* el TTS tarda un poquito en despertar: reaplica la voz guardada */
+aplicarVozGuardada();[600,1500,3000].forEach(ms=>setTimeout(aplicarVozGuardada,ms));
+function vibrar(ms){try{if(window.AndroidBridge)AndroidBridge.vibrate(ms);else if(navigator.vibrate)navigator.vibrate(ms);}catch(e){}}
+/* RNG con semilla: misma baraja para todos en online */
+function rngSemilla(seed){let a=seed>>>0;return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function barajaConSemilla(seed){const r=rngSemilla(seed),d=CARTAS.map((_,i)=>i);for(let i=d.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[d[i],d[j]]=[d[j],d[i]];}return d;}
+function tablillaConSemilla(seed){return barajaConSemilla(seed).slice(0,16);}
+function hashStr(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
+/* perfil */
+$("profileCard").onclick=()=>{show("scr-profile");$("inpName").value=perfil.nombre;pintarAvatares();pintarVoz();};
+function pintarAvatares(){$("avGrid").innerHTML=AVATARES.map(a=>`<button data-av="${a}" class="${perfil.avatar===a&&!perfil.foto?'sel':''}">${a}</button>`).join("");
+ document.querySelectorAll("#avGrid button").forEach(b=>b.onclick=()=>{perfil.avatar=b.dataset.av;perfil.foto="";pintarAvatares();sPop();});}
+$("btnPhoto").onclick=()=>$("filePhoto").click();
+$("filePhoto").onchange=e=>{const f=e.target.files[0];if(!f)return;const img=new Image();img.onload=()=>{const c=document.createElement("canvas");c.width=c.height=256;const x=c.getContext("2d");const m=Math.min(img.width,img.height);x.drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,256,256);perfil.foto=c.toDataURL("image/jpeg",.82);pintarAvatares();toast("📷 ¡Foto lista! Guarda tu usuario.");};img.src=URL.createObjectURL(f);};
+$("btnSaveProfile").onclick=()=>{perfil.nombre=($("inpName").value.trim()||"Jugador").slice(0,16);guardar();toast("💾 Usuario guardado, "+perfil.nombre+" ♥");show("scr-home");};
+document.querySelectorAll("[data-home]").forEach(b=>b.onclick=()=>show("scr-home"));
+$("btnHow").onclick=()=>{mostrarModal("🎴","Cómo se juega","1) Elige tu tablilla a tu gusto y tu apuesta de mentiritas ($1, $2, $5 o $10).\n2) Chizuru canta las cartas con su verso. Toca tu casilla para ponerle la corcholatita cuando salga.\n3) El primero que llene su tablilla y grite ¡LOTERÍA! se lleva todo el pozo.\n\n🌐 Online: crea una sala, pásale el código a tus amigos y todos escuchan a la misma Chizuru a la misma vez, cada quien en su celular.");};
+/* setup */
+let modo="cpu",apuesta=5,ritmo=4000,tabSeedBase=Math.floor(Math.random()*1e9),tabElegida=0;
+function pintarSetup(){
+ $("tabList").innerHTML=Array.from({length:12},(_,k)=>{const t=tablillaConSemilla(tabSeedBase+k*7919);
+  return `<div class="minitab ${k===tabElegida?'sel':''}" data-k="${k}"><div class="g">${t.map(i=>`<div class="c">${CARTAS[i][1]}</div>`).join("")}</div><div class="n">Tablilla ${k+1}</div></div>`;}).join("");
+ document.querySelectorAll(".minitab").forEach(el=>el.onclick=()=>{tabElegida=+el.dataset.k;sPop();pintarSetup();});
+ $("betChips").innerHTML=[1,2,5,10].map(v=>`<button class="chip ${v===apuesta?'sel':''}" data-v="${v}">$${v}</button>`).join("");
+ document.querySelectorAll("#betChips .chip").forEach(b=>b.onclick=()=>{apuesta=+b.dataset.v;sPop();pintarSetup();});
+ $("paceChips").innerHTML=[[6000,"🐢 Tranqui"],[4000,"🎴 Normal"],[2600,"🔥 Rápido"]].map(([v,n])=>`<button class="chip ${v===ritmo?'sel':''}" data-v="${v}">${n}</button>`).join("");
+ document.querySelectorAll("#paceChips .chip").forEach(b=>b.onclick=()=>{ritmo=+b.dataset.v;sPop();pintarSetup();});
+ $("btnStartSetup").textContent=modo==="cpu"?"▶️ ¡A jugar contra la compu!":(modo==="host"?"🌐 Crear mi sala":"🔑 Entrar a la sala");
+ $("setupTitle").textContent=modo==="join"?"Elige tu tablilla para la sala 🎴":"Elige tu tablilla a tu gusto 🎴";
+}
+$("btnShuffleTabs").onclick=()=>{tabSeedBase=Math.floor(Math.random()*1e9);tabElegida=0;pintarSetup();};
+function miTablilla(){return tablillaConSemilla(tabSeedBase+tabElegida*7919);}
+function abrirSetup(m){modo=m;pintarSetup();show("scr-setup");}
+$("btnCpu").onclick=()=>abrirSetup("cpu");
+$("btnCreate").onclick=()=>abrirSetup("host");
+$("btnJoin").onclick=()=>show("scr-join");
+$("btnJoinGo").onclick=()=>{const c=$("inpCode").value.trim().toUpperCase();if(c.length<4){toast("Escribe el código de la sala 🔑");return;}codigoSala=c;abrirSetup("join");};
+$("btnStartSetup").onclick=()=>{
+ if(modo!=="join"&&perfil.monedas<apuesta){perfil.monedas+=50;guardar();toast("🪙 Te regalamos 50 monedas para seguir jugando ♥");}
+ if(modo==="cpu")iniciarCPU();
+ else if(modo==="host")crearSala();
+ else unirseSala();
+};
+/* ===== motor de partida ===== */
+let G=null; // {deck,called:Set,marked:Set,tab,pozo,bet,opps:[{nombre,avatar,foto,tab,marcadas:Set,esCpu}],timer,fin,online,soyHost,startAt,intervalo}
+function pintarTablilla(){
+ $("myGrid").innerHTML=G.tab.map(i=>{const c=CARTAS[i],m=G.marked.has(i),called=G.called.has(i);
+  return `<div class="cell ${called&&!m?'called':''}" data-i="${i}"><span class="e">${c[1]}</span><span class="t">${c[0]}</span>${m?'<div class="corcho"><span>⭐</span></div>':''}</div>`;}).join("");
+ document.querySelectorAll("#myGrid .cell").forEach(el=>el.onclick=()=>tocarCelda(+el.dataset.i,el));
+ $("metaMine").textContent="Marcadas "+G.marked.size+"/16";
+ $("loteriaBtn").classList.toggle("ready",G.marked.size===16);
+}
+function pintarOpps(){
+ $("opps").innerHTML=G.opps.map(o=>`<div class="opp"><div style="font-size:24px">${o.foto?`<img src="${o.foto}" style="width:30px;height:30px;border-radius:50%;object-fit:cover">`:(o.avatar||"😎")}</div>${esc(o.nombre)}<div>${o.marcadas.size}/16</div><div class="bar"><div class="fill" style="width:${o.marcadas.size/16*100}%"></div></div></div>`).join("");
+}
+function tocarCelda(i,el){
+ if(!G||G.fin)return;
+ if(G.marked.has(i))return;
+ if(!G.called.has(i)){el.classList.remove("shake");void el.offsetWidth;el.classList.add("shake");sError();toast("Esa todavía no la canta Chizuru 🙈");return;}
+ G.marked.add(i);sPop();vibrar(35);pintarTablilla();
+ if(G.marked.size===16)toast("🎉 ¡Ya llenaste! Grita ¡LOTERÍA!");
+}
+function cantarCarta(idx,total){
+ const c=CARTAS[idx];G.called.add(idx);
+ const bc=$("bigCard");bc.classList.remove("flip");void bc.offsetWidth;bc.classList.add("flip");
+ $("bigEmo").textContent=c[1];$("bigName").textContent=c[0];$("bigVerse").textContent="“"+c[2]+"”";
+ $("metaCards").textContent="Carta "+total+"/54";
+ $("hist").innerHTML=[...G.called].slice(-18).map(i=>`<span title="${CARTAS[i][0]}">${CARTAS[i][1]}</span>`).join("");
+ sCarta();hablarCarta(c[2],c[0]);
+ pintarTablilla();
+}
+function nuevaPartidaBase(tab,bet,pozo,opps,online,soyHost){
+ G={deck:[],called:new Set(),marked:new Set(),tab,bet,pozo,opps,fin:false,online:!!online,soyHost:!!soyHost,timer:null,idx:-1,startAt:0,intervalo:ritmo,premioCobrado:false};
+ $("metaPozo").textContent="Pozo $"+pozo;$("hist").innerHTML="";
+ $("bigEmo").textContent="🎴";$("bigName").textContent="¿Listos?";$("bigVerse").textContent="¡Corre y se va corriendo!";
+ $("metaCards").textContent="Carta 0/54";
+ pintarTablilla();pintarOpps();show("scr-game");
+}
+function terminarPartida(gane,nombreGanador){
+ if(!G||G.fin)return;G.fin=true;clearInterval(G.timer);
+ perfil.jugadas++;
+ if(gane&&!G.premioCobrado){G.premioCobrado=true;perfil.monedas+=G.pozo;perfil.ganadas++;}
+ guardar();
+ if(gane){sFanfarria();vibrar(350);confeti();hablar("¡Lotería! ¡Felicidades "+perfil.nombre+"! Te llevas el pozo de "+G.pozo+" pesos de mentiritas.");
+  mostrarModal("🎉","¡LOTERÍA, "+esc(perfil.nombre)+"!",`Llenaste tu tablilla y te llevas el pozo completo: <b>$${G.pozo}</b> de mentiritas 🪙<br>Ahora tienes ${perfil.monedas} monedas.`);}
+ else{sError();hablar("¡Lotería! Ganó "+nombreGanador+".");
+  mostrarModal("🎴","¡Lotería de "+esc(nombreGanador)+"!",`${esc(nombreGanador)} llenó su tablilla primero y se lleva el pozo de <b>$${G.pozo}</b>.<br>Te quedan ${perfil.monedas} monedas. ¡La revancha, pequeño! ♥`);}
+}
+function mostrarModal(emo,titulo,html){$("modalEmo").textContent=emo;$("modalTitle").innerHTML=titulo;$("modalText").innerHTML=html.replace(/\n/g,"<br>");$("modal").classList.add("on");}
+$("modalOk").onclick=()=>{$("modal").classList.remove("on");salirDePartida();show("scr-home");};
+function salirDePartida(){if(G){clearInterval(G.timer);G=null;}desconectarOnline();}
+$("btnQuitGame").onclick=()=>{salirDePartida();show("scr-home");};
+$("loteriaBtn").onclick=()=>{
+ if(!G||G.fin)return;
+ if(G.marked.size<16){sError();toast("Todavía no llenas tu tablilla 🙈 van "+G.marked.size+"/16");return;}
+ const validas=[...G.marked].every(i=>G.called.has(i));
+ if(!validas){sError();toast("¡Falsa alarma! Hay una corcholatita que no ha salido 🙈");return;}
+ if(G.online){reclamarOnline();}
+ else terminarPartida(true,perfil.nombre);
+};
+/* ===== offline contra CPU ===== */
+function iniciarCPU(){
+ const nombres=[...CPU_NAMES].sort(()=>Math.random()-.5).slice(0,3);
+ const opps=nombres.map(([n,a],k)=>({nombre:n,avatar:a,foto:"",tab:tablillaConSemilla(Math.floor(Math.random()*1e9)+k*104729),marcadas:new Set(),esCpu:true}));
+ perfil.monedas-=apuesta;guardar();
+ nuevaPartidaBase(miTablilla(),apuesta,apuesta*(opps.length+1),opps,false,false);
+ G.deck=barajaConSemilla(Math.floor(Math.random()*1e9));G.intervalo=ritmo;
+ hablar("¡Corre y se va corriendo! Apuesta de "+apuesta+" pesos de mentiritas. ¡Suerte, "+perfil.nombre+"!");
+ let espera=setTimeout(()=>{
+   G.timer=setInterval(()=>{
+     if(!G||G.fin)return;
+     G.idx++;
+     if(G.idx>=54){clearInterval(G.timer);const mejor=[...G.opps].sort((a,b)=>b.marcadas.size-a.marcadas.size)[0];
+       if(G.marked.size>=mejor.marcadas.size)terminarPartida(true,perfil.nombre);else terminarPartida(false,mejor.nombre);return;}
+     cantarCarta(G.deck[G.idx],G.idx+1);
+     // las CPU marcan (a veces se les pasa una y la cachan después)
+     G.opps.forEach(o=>{o.tab.forEach(i=>{if(G.called.has(i)&&!o.marcadas.has(i)&&Math.random()<.9)o.marcadas.add(i);});});
+     pintarOpps();
+     const ganadora=G.opps.find(o=>o.marcadas.size===16);
+     if(ganadora&&G.marked.size<16)setTimeout(()=>terminarPartida(false,ganadora.nombre),700);
+   },G.intervalo);
+ },1600);
+ G._espera=espera;
+}
+/* confeti */
+function confeti(){const c=$("confetti"),x=c.getContext("2d");c.width=innerWidth;c.height=innerHeight;
+ const cols=["#ffd23f","#ef476f","#06d6a0","#118ab2","#ff8fab","#fff"];
+ const ps=Array.from({length:170},()=>({x:Math.random()*c.width,y:-20-Math.random()*c.height*.5,w:6+Math.random()*8,h:8+Math.random()*10,vy:2.4+Math.random()*3.4,vx:-1.6+Math.random()*3.2,r:Math.random()*Math.PI,vr:-.12+Math.random()*.24,col:cols[Math.floor(Math.random()*cols.length)]}));
+ let t0=performance.now();
+ (function paso(t){x.clearRect(0,0,c.width,c.height);ps.forEach(p=>{p.y+=p.vy;p.x+=p.vx;p.r+=p.vr;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.col;x.fillRect(-p.w/2,-p.h/2,p.w,p.h);x.restore();});
+  if(t-t0<4200)requestAnimationFrame(paso);else x.clearRect(0,0,c.width,c.height);})(t0);}
+/* ===== online: sala sincronizada por MQTT público (WebSocket) =====
+   Todos reciben la misma semilla y hora de arranque: cada celular calcula
+   la misma carta al mismo tiempo y su Chizuru la canta en voz alta. */
+let codigoSala="",mqtt=null,soyHostSala=false,roster={},rosterTimer=null,claimEnviado=false;
+const BROKERS=["wss://broker.emqx.io:8084/mqtt","wss://broker.hivemq.com:8884/mqtt","wss://test.mosquitto.org:8081/mqtt"];
+function temaSala(){return "loteriaxandy/"+codigoSala;}
+function encLen(n){const b=[];do{let d=n%128;n=Math.floor(n/128);if(n>0)d|=128;b.push(d);}while(n>0);return b;}
+function encStr(s){const e=new TextEncoder().encode(s);return [e.length>>8,e.length&255,...e];}
+function paquete(tipo,cuerpo){return new Uint8Array([tipo,...encLen(cuerpo.length),...cuerpo]);}
+function conectarMQTT(alConectar,alFallar){
+ let intento=0;
+ function probar(){
+   if(intento>=BROKERS.length){alFallar();return;}
+   const url=BROKERS[intento++];let ws;
+   try{ws=new WebSocket(url,"mqtt");}catch(e){probar();return;}
+   ws.binaryType="arraybuffer";
+   let buf=new Uint8Array(0),conectado=false,pid=1;
+   const api={ws,
+     pub(tema,msg){if(ws.readyState===1)ws.send(paquete(0x30,[...encStr(tema),...new TextEncoder().encode(msg)]));},
+     sub(tema){if(ws.readyState===1)ws.send(paquete(0x82,[0,pid++,...encStr(tema),0]));},
+     cerrar(){try{ws.send(paquete(0xE0,[]));}catch(e){}try{ws.close();}catch(e){}}};
+   const ping=setInterval(()=>{if(ws.readyState===1)ws.send(new Uint8Array([0xC0,0]));},25000);
+   ws.onopen=()=>{const cid="lotx-"+miId+"-"+Math.random().toString(36).slice(2,7);
+     ws.send(paquete(0x10,[...encStr("MQTT"),4,2,0,60,...encStr(cid)]));};
+   ws.onmessage=ev=>{
+     const datos=new Uint8Array(ev.data);const nb=new Uint8Array(buf.length+datos.length);nb.set(buf);nb.set(datos,buf.length);buf=nb;
+     while(buf.length>=2){
+       let mult=1,len=0,pos=1,ok=false;
+       while(pos<buf.length&&pos<5){const d=buf[pos++];len+=(d&127)*mult;mult*=128;if(!(d&128)){ok=true;break;}}
+       if(!ok||buf.length<pos+len)break;
+       const tipo=buf[0]>>4,cuerpo=buf.slice(pos,pos+len);buf=buf.slice(pos+len);
+       if(tipo===2){conectado=true;mqtt=api;alConectar(api);}
+       else if(tipo===3){let p=0;const tl=(cuerpo[p]<<8)|cuerpo[p+1];p+=2+tl;
+         const msg=new TextDecoder().decode(cuerpo.slice(p));recibirOnline(msg);}
+     }};
+   ws.onerror=()=>{if(!conectado){clearInterval(ping);try{ws.close();}catch(e){}probar();}};
+   ws.onclose=()=>{clearInterval(ping);if(!conectado)probar();
+     else if(mqtt===api){mqtt=null;if(G&&G.online&&!G.fin)toast("⚠️ Se cortó la conexión de la sala");}};
+ }
+ probar();
+}
+function enviarOnline(obj){if(mqtt)mqtt.pub(temaSala(),JSON.stringify(obj));}
+function miFicha(){return{id:miId,nombre:perfil.nombre,avatar:perfil.avatar,foto:perfil.foto&&perfil.foto.length<60000?perfil.foto:""};}
+function entrarLobby(host){
+ soyHostSala=host;roster={};roster[miId]={...miFicha(),host};
+ $("lobbyCode").textContent=codigoSala;
+ $("btnHostStart").style.display=host?"block":"none";
+ $("lobbyWait").textContent=host?"Cuando estén todos tus amigos, dale ¡Que corra la lotería! 🎴":"Esperando a que el anfitrión arranque… tu Chizuru cantará igual que la de todos 🎀";
+ $("lobbyInfo").textContent=host?`Apuesta $${apuesta} · ritmo ${ritmo===6000?"tranqui 🐢":ritmo===2600?"rápido 🔥":"normal 🎴"}`:"Conectando con la sala…";
+ pintarLobby();show("scr-lobby");
+ conectarMQTT(api=>{
+   api.sub(temaSala());
+   enviarOnline({t:"hola",de:miFicha(),host});
+   clearInterval(rosterTimer);
+   rosterTimer=setInterval(()=>{enviarOnline({t:"hola",de:miFicha(),host:soyHostSala});
+     if(soyHostSala)enviarOnline({t:"roster",jugadores:Object.values(roster),apuesta,ritmo});},3500);
+ },()=>{toast("⚠️ No se pudo conectar a la sala online. Revisa tu internet.");show("scr-home");});
+}
+function pintarLobby(){
+ $("lobbyPlayers").innerHTML=Object.values(roster).map(p=>`<div class="player">${avatarHTML(p,true)}<span style="flex:1">${esc(p.nombre)}${p.id===miId?" (tú)":""}</span>${p.host?'<span class="hosttag">ANFITRIÓN</span>':""}</div>`).join("");
+}
+function crearSala(){const abc="ABCDEFGHJKMNPQRSTUVWXYZ23456789";codigoSala=Array.from({length:6},()=>abc[Math.floor(Math.random()*abc.length)]).join("");entrarLobby(true);}
+function unirseSala(){entrarLobby(false);}
+$("btnLeaveLobby").onclick=()=>{desconectarOnline();show("scr-home");};
+function desconectarOnline(){clearInterval(rosterTimer);if(mqtt){mqtt.cerrar();mqtt=null;}roster={};}
+$("btnHostStart").onclick=()=>{
+ const jugadores=Object.values(roster);
+ if(jugadores.length<2){toast("Espera a que entre al menos un amigo con el código 👥");return;}
+ const seed=Math.floor(Math.random()*2**31);
+ enviarOnline({t:"start",seed,bet:apuesta,intervalo:ritmo,startAt:Date.now()+3500,jugadores});
+ arrancarOnline({seed,bet:apuesta,intervalo:ritmo,startAt:Date.now()+3500,jugadores});
+};
+function arrancarOnline(m){
+ clearInterval(rosterTimer);claimEnviado=false;
+ const opps=m.jugadores.filter(p=>p.id!==miId).map(p=>({nombre:p.nombre,avatar:p.avatar,foto:p.foto||"",tab:[],marcadas:new Set(),id:p.id}));
+ if(perfil.monedas<m.bet){perfil.monedas+=50;toast("🪙 Te regalamos 50 monedas ♥");}
+ perfil.monedas-=m.bet;guardar();
+ nuevaPartidaBase(miTablilla(),m.bet,m.bet*m.jugadores.length,opps,true,soyHostSala);
+ G.deck=barajaConSemilla(m.seed);G.intervalo=m.intervalo;G.startAt=m.startAt;G.jugadores=m.jugadores;
+ hablar("¡Corre y se va corriendo! Sala "+codigoSala+". Apuesta de "+m.bet+" pesos de mentiritas.");
+ G.timer=setInterval(()=>{
+   if(!G||G.fin)return;
+   const idx=Math.floor((Date.now()-G.startAt)/G.intervalo);
+   if(idx>G.idx&&idx<54){G.idx=idx;cantarCarta(G.deck[idx],idx+1);
+     enviarOnline({t:"prog",id:miId,n:G.marked.size});}
+   if(idx>=54&&!G.fin){clearInterval(G.timer);
+     if(soyHostSala){const yo={id:miId,nombre:perfil.nombre,n:G.marked.size};
+       const todos=[yo,...G.opps.map(o=>({id:o.id,nombre:o.nombre,n:o.marcadas.size}))].sort((a,b)=>b.n-a.n);
+       enviarOnline({t:"winner",id:todos[0].id,nombre:todos[0].nombre});
+       terminarPartida(todos[0].id===miId,todos[0].nombre);}}
+ },220);
+}
+function reclamarOnline(){
+ if(claimEnviado)return;claimEnviado=true;
+ toast("🎉 ¡Gritaste LOTERÍA! Verificando…");
+ enviarOnline({t:"claim",id:miId,nombre:perfil.nombre,tab:G.tab,marcadas:[...G.marked],cuando:Date.now()});
+ if(soyHostSala)verificarClaim({id:miId,nombre:perfil.nombre,tab:G.tab,marcadas:[...G.marked],cuando:Date.now()});
+}
+function verificarClaim(m){ // solo el anfitrión arbitra
+ if(!G||G.fin)return;
+ const idx=Math.min(53,Math.floor((m.cuando-G.startAt)/G.intervalo));
+ const cantadas=new Set(G.deck.slice(0,idx+1));
+ const valida=m.marcadas.length===16&&m.marcadas.every(i=>cantadas.has(i)&&m.tab.includes(i));
+ if(valida){enviarOnline({t:"winner",id:m.id,nombre:m.nombre});terminarPartida(m.id===miId,m.nombre);}
+ else enviarOnline({t:"claimBad",id:m.id});
+}
+function recibirOnline(msg){
+ let m;try{m=JSON.parse(msg);}catch(e){return;}
+ if(m.t==="hola"&&m.de){roster[m.de.id]={...m.de,host:!!m.host};pintarLobby();
+   if(soyHostSala)enviarOnline({t:"roster",jugadores:Object.values(roster),apuesta,ritmo});}
+ else if(m.t==="roster"&&!soyHostSala){roster={};m.jugadores.forEach(p=>roster[p.id]=p);apuesta=m.apuesta;ritmo=m.ritmo;
+   $("lobbyInfo").textContent=`Apuesta $${apuesta} · ritmo ${ritmo===6000?"tranqui 🐢":ritmo===2600?"rápido 🔥":"normal 🎴"} · el anfitrión arranca cuando estén todos`;pintarLobby();}
+ else if(m.t==="start"&&!soyHostSala&&(!G||!G.online)){arrancarOnline(m);}
+ else if(m.t==="prog"&&G&&G.online){const o=G.opps.find(o=>o.id===m.id);if(o){/* progreso aproximado: n corcholatitas */o.marcadas=new Set(Array.from({length:m.n},(_,i)=>i));pintarOpps();}}
+ else if(m.t==="claim"&&soyHostSala){verificarClaim(m);}
+ else if(m.t==="claimBad"&&m.id===miId){claimEnviado=false;toast("🙈 El anfitrión dice que esa lotería no valía todavía");}
+ else if(m.t==="winner"&&G&&G.online&&!soyHostSala){terminarPartida(m.id===miId,m.nombre);}
+}
+pintarPerfil();
+</script></body></html>
